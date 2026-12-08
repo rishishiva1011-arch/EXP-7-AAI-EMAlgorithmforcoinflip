@@ -1,5 +1,10 @@
 # Exp:7 - Expectation–Maximization for the Two-Coin Flipping Experiment
 ## By: Dr N.SARAVANAN - Assistant Professor,AIML,SEC
+
+### Name : Rishikesh S
+### Reg.No : 212225240118
+### Date : 08/12/2026
+
 This project implements the coin-flipping **Expectation–Maximization (EM)** example demonstrated in the supplied video. It estimates the probability of heads for two coins when the identity of the coin used in each experiment is unknown.
 
 The implementation is intentionally a **mixture-of-coins model**, not a Hidden Markov Model (HMM). One hidden coin generates an entire experiment of ten tosses; the coin does not switch within that experiment.
@@ -184,3 +189,86 @@ python3 EMCOINFLIP.py
 | `fit_two_coins()` | Repeats the E-step and M-step until convergence. |
 | `main()` | Defines the video’s five experiments, runs EM, and prints the results. |
 
+## Program
+```
+import numpy as np
+from scipy.stats import binom
+
+def em_coin_flipping_converge(tolerance=1e-6):
+    # The dataset: (Heads, Tails) for each of the 5 coin tossing experiments
+    experiments = [
+        (5, 5), 
+        (9, 1), 
+        (8, 2), 
+        (6, 4), 
+        (7, 3)
+    ]
+    
+    # Initial parameters assigned for the first iteration
+    theta_a = 0.60
+    theta_b = 0.50
+    
+    iteration_count = 0
+    
+    while True:
+        iteration_count += 1
+        
+        # Initialize expected counts for the E-step
+        expected_heads_a, expected_tails_a = 0.0, 0.0
+        expected_heads_b, expected_tails_b = 0.0, 0.0
+        
+        # --- E-STEP (Expectation) ---
+        for heads, tails in experiments:
+            n = heads + tails
+            
+            # Calculate the likelihood of seeing this outcome from each coin
+            likelihood_a = binom.pmf(heads, n, theta_a)
+            likelihood_b = binom.pmf(heads, n, theta_b)
+            
+            # Normalize to get the responsibilities 
+            prob_a = likelihood_a / (likelihood_a + likelihood_b)
+            prob_b = likelihood_b / (likelihood_a + likelihood_b)
+            
+            # Distribute the actual observed heads and tails
+            expected_heads_a += prob_a * heads
+            expected_tails_a += prob_a * tails
+            
+            expected_heads_b += prob_b * heads
+            expected_tails_b += prob_b * tails
+            #print(expected_heads_a)
+            #print(expected_heads_b)
+        # --- M-STEP (Maximization) ---
+        # Calculate new parameters
+    
+        new_theta_a = expected_heads_a / (expected_heads_a + expected_tails_a)
+        new_theta_b = expected_heads_b / (expected_heads_b + expected_tails_b)
+        
+        # --- Convergence Check ---
+        # If the change in both parameters is less than the tolerance, we have converged
+        if abs(new_theta_a - theta_a) < tolerance and abs(new_theta_b - theta_b) < tolerance:
+            theta_a = new_theta_a
+            theta_b = new_theta_b
+            break
+            
+        # Otherwise, update parameters and continue
+        theta_a = new_theta_a
+        theta_b = new_theta_b
+
+    # Conclusion printed only after convergence is reached
+    print("--- CONVERGENCE REACHED ---")
+    print(f"Algorithm successfully converged after {iteration_count} iterations.")
+    print(f"Final estimated bias for Coin A (Theta_A) : {theta_a:.4f}")
+    print(f"Final estimated bias for Coin B (Theta_B) : {theta_b:.4f}")
+
+if __name__ == '__main__':
+    em_coin_flipping_converge()
+
+```
+
+## Output
+
+<img width="1056" height="195" alt="image" src="https://github.com/user-attachments/assets/db6d860f-d9ba-4872-92c7-a4767036e88e" />
+
+## Result 
+
+The Expectation-Maximization algorithm was successfully implemented for the two-coin flipping experiment. The algorithm performed the E-step to estimate the hidden coin assignments and the M-step to update the coin parameters. The process was repeated until convergence, successfully estimating the biases of the two coins from the given observations.
